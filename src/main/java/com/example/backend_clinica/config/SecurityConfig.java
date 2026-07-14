@@ -44,9 +44,9 @@ public class SecurityConfig {
                         // 🚨 2. NUEVO: Dejar pasar las consultas de "Pre-vuelo" (OPTIONS) que hace el
                         // navegador Chrome/Edge
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-.requestMatchers("/api/catalogo/**").permitAll()
-.requestMatchers("/api/especialidades/**").permitAll()
-.requestMatchers("/api/medicos/**").permitAll()
+                        .requestMatchers("/api/catalogo/**").permitAll()
+                        .requestMatchers("/api/especialidades/**").permitAll()
+                        .requestMatchers("/api/medicos/**").permitAll()
                         // PÚBLICO: Login (Uso comodín por si tu ruta es /api/usuario/login o
                         // /api/usuarios/login)
                         // Dejamos pasar el Login y la ruta de Errores nativa de Spring Boot
@@ -65,7 +65,7 @@ public class SecurityConfig {
 
                         // PACIENTE (Rol 3): Acceso a su historial propio
                         .requestMatchers("/api/historial/paciente/**")
-.hasAnyAuthority("PACIENTE", "MEDICO", "ADMIN")
+                        .hasAnyAuthority("PACIENTE", "MEDICO", "ADMIN")
 
                         // COMPARTIDO (ADMIN y PACIENTE): Registro y lectura de pacientes
                         .requestMatchers("/api/pacientes/**").hasAnyAuthority("ADMIN", "PACIENTE", "MEDICO")
@@ -87,14 +87,31 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+
+        configuration.setAllowedOriginPatterns(Arrays.asList(
+                "http://localhost:4200",
+                "https://*.vercel.app"));
+
+        configuration.setAllowedMethods(Arrays.asList(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "OPTIONS"));
+
         configuration.setAllowedHeaders(Arrays.asList("*"));
+
+        configuration.setExposedHeaders(Arrays.asList(
+                "Authorization"));
+
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
         source.registerCorsConfiguration("/**", configuration);
+
         return source;
     }
 }
